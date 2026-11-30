@@ -1,19 +1,52 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi, fetchBaseQuery, retry } from "@reduxjs/toolkit/query/react";
 import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { setMetadataSubmitStatus } from "./submitSlice";
 import { setFormDisabled } from "../../deposit/depositSlice";
 import { type Target, setFormAction } from "@dans-framework/user-auth";
 import moment from "moment";
-import { enqueueSnackbar } from "notistack";
+import { enqueueSnackbar  } from "notistack";
 import { formatFormData } from "./submitHelpers";
 import { getUser } from "@dans-framework/utils/user";
 import i18n from "i18next";
 
+const MAX_RETRIES = 5;
+const SILENT_RETRIES = 2;
+
+const getDelay = (attempt: number) =>
+  Math.round((Math.random() + 0.4) * (300 << Math.min(attempt, 5)));
+
+const backoff = async (attempt: number) => {
+  const delay = getDelay(attempt);
+  const showSnackbar = attempt > SILENT_RETRIES;
+  const key = `retry-${attempt}`;
+
+  if (showSnackbar) {
+    enqueueSnackbar(
+      i18n.t("retryAttempt", {
+        ns: "submit",
+        attempt: attempt - SILENT_RETRIES,
+      }),
+      { 
+        key, 
+        variant: "countDown", 
+        autoHideDuration: delay,
+        preventDuplicate: true,
+        endsAt: Date.now() + delay,
+      },
+    );
+  }
+
+  await new Promise((resolve) => setTimeout(resolve, delay));
+};
+
+const staggeredBaseQuery = retry(fetchBaseQuery({ baseUrl: `${import.meta.env.VITE_PACKAGING_TARGET}` }), {
+  maxRetries: MAX_RETRIES,
+  backoff,
+});
+
 export const submitApi = createApi({
   reducerPath: "submitApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: `${import.meta.env.VITE_PACKAGING_TARGET}`,
-  }),
+  baseQuery: staggeredBaseQuery,
   tagTypes: ["Forms"],
   endpoints: (build) => ({
     submitData: build.mutation({

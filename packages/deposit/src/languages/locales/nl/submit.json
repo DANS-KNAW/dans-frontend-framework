@@ -23,6 +23,7 @@
   "submitFileErrorNotification": "Kan bestanden niet submitten - {{error}}",
   "submitMetadataError": "Fout bij versturen metadata naar de server - {{error}}",
   "submitFileError": "Fout bij versturen bestanden naar de server - {{error}}",
-  "serverConnectionError": "Kan niet verbinden, probeer het nog eens.",
-  "serverConflictError": "Je data is veranderd in de repository. We kunnen je wijzigingen niet samenvoegen. Bewerk de data rechtstreeks in de repository."
+  "serverConnectionError": "Kan niet verbinden, probeer het nog eens door op opslaan of versturen te klikken. Als het probleem aanhoudt, gebruik dan de Help-knop onderaan je scherm.",
+  "serverConflictError": "Je data is veranderd in de repository. We kunnen je wijzigingen niet samenvoegen. Bewerk de data rechtstreeks in de repository.",
+  "retryAttempt": "Kan de server niet bereiken (poging {{attempt}})"
 }

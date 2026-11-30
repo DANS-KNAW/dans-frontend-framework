@@ -1,4 +1,4 @@
-import { forwardRef, useCallback } from "react";
+import { forwardRef, useCallback, useEffect, useState } from "react";
 import { isRejectedWithValue } from "@reduxjs/toolkit";
 import type { Middleware } from "@reduxjs/toolkit";
 import {
@@ -72,6 +72,9 @@ declare module "notistack" {
     customError: {
       ticket?: any;
     };
+    countDown: {
+      endsAt: number;
+    };
   }
 }
 
@@ -105,6 +108,41 @@ export const CustomError = forwardRef<HTMLDivElement, CustomErrorProps>(
               This error has been forwarded to our support team.
             </Typography>
           )}
+        </Alert>
+      </SnackbarContent>
+    );
+  },
+);
+
+interface CountDownProps extends CustomContentProps {
+  endsAt: number;
+}
+
+export const CountDown = forwardRef<HTMLDivElement, CountDownProps>(
+  ({ id, endsAt, ...props }, ref) => {
+    const { message } = props;
+    const calc = () => Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+    const [seconds, setSeconds] = useState(calc);
+
+    useEffect(() => {
+      const id = setInterval(() => setSeconds(calc()), 250);
+      return () => clearInterval(id);
+    }, [endsAt]);
+
+    return (
+      <SnackbarContent ref={ref}>
+        <Alert
+          variant="filled"
+          severity="warning"
+          sx={{
+            boxShadow:
+              "0px 3px 5px -1px rgba(0,0,0,0.2),0px 6px 10px 0px rgba(0,0,0,0.14),0px 1px 18px 0px rgba(0,0,0,0.12)",
+          }}
+        >
+          <AlertTitle>{message}</AlertTitle>
+          <Typography>
+            Retrying in {seconds} second{seconds !== 1 ? "s" : ""}.
+          </Typography>
         </Alert>
       </SnackbarContent>
     );

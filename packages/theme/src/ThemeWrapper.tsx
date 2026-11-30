@@ -4,7 +4,7 @@ import CssBaseline from "@mui/material/CssBaseline";
 import { deepmerge } from "@mui/utils";
 import { theme as baseTheme } from "./theme";
 import { SnackbarProvider } from "notistack";
-import { SiteTitleProvider, CustomError } from "@dans-framework/utils";
+import { SiteTitleProvider, CustomError, CountDown } from "@dans-framework/utils";
 
 export const ThemeWrapper = ({
   theme,
@@ -23,7 +23,7 @@ export const ThemeWrapper = ({
         {/* Needed for CSS normalisation */}
         <CssBaseline />
         {/* Component for showing feedback popups */}
-        <SnackbarProvider Components={{ customError: CustomError }} />
+        <SnackbarProvider Components={{ customError: CustomError, countDown: CountDown }} />
         {children}
       </SiteTitleProvider>
     </ThemeProvider>
